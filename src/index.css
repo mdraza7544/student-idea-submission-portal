@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #FFFFFF;
+    --foreground: #0F172A; /* Slate-900 */
+    
+    --border: #E2E8F0; /* Slate-200 */
+    --surface: #FFFFFF;
+    
+    --surface-muted: #F8FAFC; /* Slate-50 */
+    --text-muted: #64748B; /* Slate-500 */
+    
+    --primary: #4F46E5; /* Indigo-600 */
+    --primary-hover: #4338CA; /* Indigo-700 */
+    
+    --sidebar-bg: #0F172A; /* Slate-900 */
+    --sidebar-active: #4F46E5; /* Indigo-600 */
+    --sidebar-text: #CBD5E1; /* Slate-300 */
+    
+    --radius: 8px;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased font-sans;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-4 py-2 bg-primary text-white font-medium text-sm rounded-lg hover:bg-primary-hover active:scale-[0.98] transition-all duration-150 ease-in-out shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-4 py-2 border border-border bg-surface text-foreground hover:bg-surface-muted active:scale-[0.98] transition-all duration-150 ease-in-out text-sm font-medium rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/10 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center px-4 py-2 bg-red-600 text-white font-medium text-sm rounded-lg hover:bg-red-700 active:scale-[0.98] transition-all duration-150 ease-in-out shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500/20 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .form-input {
+    @apply w-full px-3 py-2 bg-surface border border-border text-foreground rounded-lg text-sm shadow-sm transition-colors duration-150 ease-in-out placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-primary disabled:opacity-50;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-sidebar-text hover:text-white hover:bg-white/5 transition-all duration-150 ease-in-out;
+  }
+
+  .nav-item-active {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-white bg-sidebar-active shadow-md transition-all duration-150 ease-in-out;
+  }
+
+  /* Custom Clean Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-200 rounded-full hover:bg-slate-300;
+  }
+}

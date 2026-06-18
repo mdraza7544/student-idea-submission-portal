@@ -1,0 +1,136 @@
+-- =====================================================================
+-- MIGRATION 015: ALLOW HOD TO CREATE HOD
+-- =====================================================================
+
+CREATE OR REPLACE FUNCTION public.create_hod_user(
+  p_email TEXT,
+  p_password TEXT,
+  p_full_name TEXT,
+  p_username TEXT,
+  p_department_id UUID
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+  v_new_user_id UUID := gen_random_uuid();
+  v_actor_role TEXT;
+  v_actor_dept_id UUID;
+BEGIN
+  -- 1. Check if the executing user is a super_admin or hod
+  SELECT role, department_id INTO v_actor_role, v_actor_dept_id FROM public.profiles WHERE id = auth.uid();
+  IF v_actor_role NOT IN ('super_admin', 'hod') THEN
+    RAISE EXCEPTION 'Access denied: Only super admins or HODs can create HOD accounts.';
+  END IF;
+
+  IF v_actor_role = 'hod' AND p_department_id != v_actor_dept_id THEN
+    RAISE EXCEPTION 'Access denied: HODs can only create HOD accounts for their own department.';
+  END IF;
+
+  -- 2. Validate input
+  IF p_email IS NULL OR p_email = '' THEN
+    RAISE EXCEPTION 'Email is required';
+  END IF;
+  IF p_password IS NULL OR length(p_password) < 6 THEN
+    RAISE EXCEPTION 'Password must be at least 6 characters';
+  END IF;
+
+  -- 3. Check if email already exists
+  IF EXISTS (SELECT 1 FROM auth.users WHERE email = p_email) THEN
+    RAISE EXCEPTION 'User with this email already exists';
+  END IF;
+
+  -- 4. Check if username already exists in profiles
+  IF EXISTS (SELECT 1 FROM public.profiles WHERE username = p_username) THEN
+    RAISE EXCEPTION 'Username already taken';
+  END IF;
+
+  -- 5. Insert into auth.users
+  INSERT INTO auth.users (
+    instance_id,
+    id,
+    aud,
+    role,
+    email,
+    encrypted_password,
+    email_confirmed_at,
+    raw_app_meta_data,
+    raw_user_meta_data,
+    created_at,
+    updated_at
+  ) VALUES (
+    '00000000-0000-0000-0000-000000000000',
+    v_new_user_id,
+    'authenticated',
+    'authenticated',
+    p_email,
+    crypt(p_password, gen_salt('bf')),
+    NOW(),
+    '{"provider": "email", "providers": ["email"]}'::jsonb,
+    json_build_object('full_name', p_full_name, 'username', p_username, 'role', 'hod', 'department_id', p_department_id::text)::jsonb,
+    NOW(),
+    NOW()
+  );
+
+  -- 6. Insert directly into public.profiles
+  INSERT INTO public.profiles (
+    id,
+    username,
+    full_name,
+    role,
+    department_id,
+    updated_at
+  ) VALUES (
+    v_new_user_id,
+    p_username,
+    p_full_name,
+    'hod',
+    p_department_id,
+    NOW()
+  )
+  ON CONFLICT (id) DO UPDATE SET
+    role = 'hod',
+    department_id = p_department_id,
+    full_name = p_full_name,
+    username = p_username,
+    updated_at = NOW();
+
+  -- 7. Add entry to role_history and audit_logs
+  INSERT INTO public.role_history (
+    profile_id,
+    old_role,
+    new_role,
+    changed_by,
+    reason
+  ) VALUES (
+    v_new_user_id,
+    'none',
+    'hod',
+    auth.uid(),
+    'HOD account created manually'
+  );
+
+  INSERT INTO public.audit_logs (
+    actor_id,
+    action,
+    target_type,
+    target_id,
+    department_id,
+    metadata
+  ) VALUES (
+    auth.uid(),
+    'create_hod',
+    'profile',
+    v_new_user_id,
+    p_department_id,
+    json_build_object('email', p_email, 'full_name', p_full_name)::jsonb
+  );
+
+  RETURN json_build_object(
+    'success', true,
+    'user_id', v_new_user_id,
+    'email', p_email
+  )::jsonb;
+END;
+$$;

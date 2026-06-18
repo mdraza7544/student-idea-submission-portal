@@ -1,0 +1,56 @@
+{
+  "name": "student-idea-submission-portal",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A multi-department collaboration platform for university students to submit, discuss, and collaborate on ideas — built with React, TypeScript, and Supabase.",
+  "author": "Sir MVIT",
+  "license": "MIT",
+  "keywords": [
+    "student-portal",
+    "idea-submission",
+    "supabase",
+    "react",
+    "typescript",
+    "multi-department",
+    "collaboration"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "@supabase/supabase-js": "^2.43.0",
+    "react-hook-form": "^7.51.5",
+    "@hookform/resolvers": "^3.3.4",
+    "zod": "^3.23.8",
+    "lucide-react": "^0.395.0",
+    "react-router-dom": "^6.23.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^20.12.7",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^6.0.1",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.3",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.59.2",
+    "vite": "^8.0.12"
+  }
+}
